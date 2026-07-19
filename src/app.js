@@ -1,17 +1,24 @@
 import express from "express";
+import morgan from "morgan";
+
 import routes from "./routes/index.js";
+import errorHandler from "./middlewares/errorHandler.js";
 
 const app = express();
 
 app.use(express.json());
+app.use(morgan("dev"));
 
-app.use("/api", routes);
+app.use("/api/v1", routes);
 
-app.get("/", (req, res) => {
-  res.json({
+app.get("/health", (req, res) => {
+  res.status(200).json({
     success: true,
-    message: "User Payout Management API",
+    message: "Server is healthy",
+    timestamp: new Date(),
   });
 });
+
+app.use(errorHandler);
 
 export default app;

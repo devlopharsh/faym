@@ -1,50 +1,39 @@
 import Sale from "../models/Sale.js";
 import { reconcileSale } from "../services/reconciliationService.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import sendResponse from "../utils/sendResponse.js";
+import {
+  validateRequiredFields,
+  validatePositiveNumber,
+} from "../validations/commonValidation.js";
 
-export const createSale = async (req, res) => {
-  try {
-    const { user, brand, earning } = req.body;
+export const createSale = asyncHandler(async (req, res) => {
+  const { user, brand, earning } = req.body;
 
-    if (!user || !brand || !earning) {
-      return res.status(400).json({
-        success: false,
-        message: "user, brand and earning are required",
-      });
-    }
+  validateRequiredFields({
+    user,
+    brand,
+    earning,
+  });
 
-    const sale = await Sale.create({
-      user,
-      brand,
-      earning,
-    });
+  validatePositiveNumber(earning, "Earning");
 
-    res.status(201).json({
-      success: true,
-      data: sale,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
+  const sale = await Sale.create({
+    user,
+    brand,
+    earning,
+  });
 
-export const reconcileSaleController = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
+  return sendResponse(res, 201, true, "Sale created successfully", sale);
+});
 
-    const sale = await reconcileSale(id, status);
+export const reconcileSaleController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
 
-    res.status(200).json({
-      success: true,
-      data: sale,
-    });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
+  validateRequiredFields({ status });
+
+  const sale = await reconcileSale(id, status);
+
+  return sendResponse(res, 200, true, "Sale reconciled successfully", sale);
+});

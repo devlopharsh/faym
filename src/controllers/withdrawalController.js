@@ -3,41 +3,49 @@ import {
   updateWithdrawalStatus,
 } from "../services/withdrawalService.js";
 
-export const createWithdrawalController = async (req, res) => {
-  try {
-    const { userId, amount } = req.body;
+import asyncHandler from "../utils/asyncHandler.js";
+import sendResponse from "../utils/sendResponse.js";
+import {
+  validateRequiredFields,
+  validatePositiveNumber,
+} from "../validations/commonValidation.js";
 
-    const withdrawal = await createWithdrawal(userId, amount);
+export const createWithdrawalController = asyncHandler(async (req, res) => {
+  const { userId, amount } = req.body;
 
-    res.status(201).json({
-      success: true,
-      message: "Withdrawal request created successfully",
-      data: withdrawal,
-    });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
+  validateRequiredFields({
+    userId,
+    amount,
+  });
 
-export const updateWithdrawalStatusController = async (req, res) => {
-  try {
+  validatePositiveNumber(amount, "Amount");
+
+  const withdrawal = await createWithdrawal(userId, amount);
+
+  return sendResponse(
+    res,
+    201,
+    true,
+    "Withdrawal request created successfully",
+    withdrawal,
+  );
+});
+
+export const updateWithdrawalStatusController = asyncHandler(
+  async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
 
+    validateRequiredFields({ status });
+
     const withdrawal = await updateWithdrawalStatus(id, status);
 
-    res.status(200).json({
-      success: true,
-      message: "Withdrawal status updated successfully",
-      data: withdrawal,
-    });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
+    return sendResponse(
+      res,
+      200,
+      true,
+      "Withdrawal status updated successfully",
+      withdrawal,
+    );
+  },
+);

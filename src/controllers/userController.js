@@ -1,21 +1,16 @@
 import User from "../models/User.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import sendResponse from "../utils/sendResponse.js";
+import { validateRequiredFields } from "../validations/commonValidation.js";
 
-export const createUser = async (req, res) => {
-  try {
-    const { username } = req.body;
+export const createUser = asyncHandler(async (req, res) => {
+  const { username } = req.body;
 
-    const user = await User.create({
-      username,
-    });
+  validateRequiredFields({ username });
 
-    res.status(201).json({
-      success: true,
-      data: user,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
+  const user = await User.create({
+    username,
+  });
+
+  return sendResponse(res, 201, true, "User created successfully", user);
+});
